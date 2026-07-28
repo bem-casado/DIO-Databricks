@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "brazilsouth"
+    },
+    "projectName": {
+      "value": "dio-adf-cost"
+    },
+    "environment": {
+      "value": "dev"
+    },
+    "monthlyBudgetAmount": {
+      "value": 10
+    },
+    "budgetStartDate": {
+      "value": "2026-07-01T00:00:00Z"
+    },
+    "alertEmail": {
+      "value": "responsavel@example.com"
+    },
+    "tags": {
+      "value": {
+        "owner": "student",
+        "managedBy": "arm-bicep"
+      }
+    }
+  }
+}
+

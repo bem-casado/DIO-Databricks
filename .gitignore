@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.tools/
+*.local.json
+*.secrets.json
+infra/generated/

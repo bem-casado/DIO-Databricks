@@ -1,0 +1,55 @@
+name: Validar infraestrutura como código
+
+on:
+  push:
+    paths:
+      - ".github/workflows/validate-iac.yml"
+      - "challenges/01-monitoramento-custos-adf/infra/**"
+      - "challenges/01-monitoramento-custos-adf/tests/**"
+  pull_request:
+    paths:
+      - ".github/workflows/validate-iac.yml"
+      - "challenges/01-monitoramento-custos-adf/infra/**"
+      - "challenges/01-monitoramento-custos-adf/tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: ARM e Bicep
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Validar o ARM Template versionado
+        shell: pwsh
+        run: |
+          ./challenges/01-monitoramento-custos-adf/tests/Test-ArmTemplate.ps1 `
+            -TemplatePath ./challenges/01-monitoramento-custos-adf/infra/azuredeploy.json `
+            -ParametersPath ./challenges/01-monitoramento-custos-adf/infra/parameters.example.json `
+            -AllowExampleValues
+
+      - name: Compilar e validar o Bicep sem acessar uma assinatura
+        uses: azure/CLI@v2
+        with:
+          azcliversion: latest
+          inlineScript: |
+            set -e
+            mkdir -p "$RUNNER_TEMP/dio-adf"
+            az bicep lint \
+              --file challenges/01-monitoramento-custos-adf/infra/main.bicep
+            az bicep build \
+              --file challenges/01-monitoramento-custos-adf/infra/main.bicep \
+              --outfile "$RUNNER_TEMP/dio-adf/azuredeploy.generated.json"
+
+      - name: Resumo
+        shell: pwsh
+        run: |
+          "### Validação offline concluída" >> $env:GITHUB_STEP_SUMMARY
+          "- ARM Template analisado estruturalmente" >> $env:GITHUB_STEP_SUMMARY
+          "- Bicep compilado e verificado pelo linter" >> $env:GITHUB_STEP_SUMMARY
+          "- Nenhum login ou recurso Azure foi utilizado" >> $env:GITHUB_STEP_SUMMARY
